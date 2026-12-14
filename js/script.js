@@ -168,8 +168,16 @@ contactForm.addEventListener("submit", (event) => {
 const projectsStatus = document.querySelector("#projects-status");
 const projectsList = document.querySelector("#projects-list");
 const githubApiUrl = "https://api.github.com/users/nanhwasong/repos";
-
+const state = {
+    repositories: [],
+    filteredRepositories: [],
+    loading: false,
+    error: null
+};
 const fetchProjects = async () => {
+    state.loading = true;
+    state.error = null;
+
     projectsStatus.textContent = "GitHub 저장소를 불러오는 중입니다.";
     projectsList.replaceChildren();
 
@@ -184,16 +192,21 @@ const fetchProjects = async () => {
             throw new Error(`HTTP 오류: ${response.status}`);
         }
 
-        const repositories = await response.json();
+       state.repositories = await response.json();
 
-        if (repositories.length === 0) {
-            projectsStatus.textContent = "공개된 GitHub 저장소가 없습니다.";
-            return;
-        }
+state.filteredRepositories = state.repositories.filter(
+    (repository) => !repository.fork
+);
+
+        if (state.repositories.length === 0) {
+    state.loading = false;
+    projectsStatus.textContent = "공개된 GitHub 저장소가 없습니다.";
+    return;
+}
         projectsStatus.textContent =
-            `${repositories.length}개의 공개 저장소를 불러왔습니다.`;
-        const projectCards = repositories.map((repository) => {
-            const {
+           `${state.filteredRepositories.length}개의 공개 저장소를 표시합니다.`;
+       const projectCards = state.filteredRepositories.map((repository) => {
+        const {
                 name,
                 description,
                 language,
@@ -213,8 +226,12 @@ const fetchProjects = async () => {
         });
 
         projectsList.innerHTML = projectCards.join("");
+        state.loading = false;
     } catch (error) {
-        console.error("GitHub 저장소를 불러오지 못했습니다.", error);
+    state.loading = false;
+    state.error = error.message;
+
+    console.error("GitHub 저장소를 불러오지 못했습니다.", error);
 
         if (error.message === "GITHUB_RATE_LIMIT") {
             projectsStatus.textContent =
