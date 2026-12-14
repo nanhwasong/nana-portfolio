@@ -62,11 +62,18 @@ scrollTopButton.addEventListener("click", () => {
 });
 const themeToggle = document.querySelector(".theme-toggle");
 const savedTheme = localStorage.getItem("theme");
+const systemPrefersDark = window.matchMedia(
+    "(prefers-color-scheme: dark)"
+).matches;
 
-if (savedTheme === "dark") {
+if (savedTheme === "dark" || (!savedTheme && systemPrefersDark)) {
     document.documentElement.setAttribute("data-theme", "dark");
     themeToggle.textContent = "☀";
     themeToggle.setAttribute("aria-label", "라이트 모드로 변경");
+} else {
+    document.documentElement.removeAttribute("data-theme");
+    themeToggle.textContent = "☾";
+    themeToggle.setAttribute("aria-label", "다크 모드로 변경");
 }
 
 themeToggle.addEventListener("click", () => {
@@ -114,6 +121,17 @@ const nameError = document.querySelector("#name-error");
 const emailError = document.querySelector("#email-error");
 const messageError = document.querySelector("#message-error");
 const formResult = document.querySelector("#form-result");
+nameInput.addEventListener("input", () => {
+    nameError.textContent = "";
+});
+
+emailInput.addEventListener("input", () => {
+    emailError.textContent = "";
+});
+
+messageInput.addEventListener("input", () => {
+    messageError.textContent = "";
+});
 contactForm.addEventListener("submit", (event) => {
     event.preventDefault();
 
@@ -132,20 +150,20 @@ contactForm.addEventListener("submit", (event) => {
     }
     messageError.textContent = "";
 
-if (messageInput.value.trim() === "") {
-    messageError.textContent = "메시지를 입력해 주세요.";
-}
-const isNameValid = nameInput.value.trim() !== "";
-const isEmailValid =
-    emailInput.value.trim() !== "" && emailInput.validity.valid;
-const isMessageValid = messageInput.value.trim() !== "";
+    if (messageInput.value.trim() === "") {
+        messageError.textContent = "메시지를 입력해 주세요.";
+    }
+    const isNameValid = nameInput.value.trim() !== "";
+    const isEmailValid =
+        emailInput.value.trim() !== "" && emailInput.validity.valid;
+    const isMessageValid = messageInput.value.trim() !== "";
 
-if (isNameValid && isEmailValid && isMessageValid) {
-    formResult.textContent =
-        "입력 내용을 확인했습니다. 이 폼은 학습용이며 실제 이메일은 전송되지 않습니다.";
-} else {
-    formResult.textContent = "";
-}
+    if (isNameValid && isEmailValid && isMessageValid) {
+        formResult.textContent =
+            "입력 내용을 확인했습니다. 이 폼은 학습용이며 실제 이메일은 전송되지 않습니다.";
+    } else {
+        formResult.textContent = "";
+    }
 });
 const projectsStatus = document.querySelector("#projects-status");
 const projectsList = document.querySelector("#projects-list");
@@ -158,71 +176,64 @@ const fetchProjects = async () => {
     try {
         const response = await fetch(githubApiUrl);
 
-       if (response.status === 403) {
-    throw new Error("GITHUB_RATE_LIMIT");
-}
+        if (response.status === 403) {
+            throw new Error("GITHUB_RATE_LIMIT");
+        }
 
-if (!response.ok) {
-    throw new Error(`HTTP 오류: ${response.status}`);
-}
+        if (!response.ok) {
+            throw new Error(`HTTP 오류: ${response.status}`);
+        }
 
         const repositories = await response.json();
 
-        console.log(repositories);
         if (repositories.length === 0) {
-    projectsStatus.textContent = "공개된 GitHub 저장소가 없습니다.";
-    return;
-}
+            projectsStatus.textContent = "공개된 GitHub 저장소가 없습니다.";
+            return;
+        }
         projectsStatus.textContent =
             `${repositories.length}개의 공개 저장소를 불러왔습니다.`;
-            repositories.forEach((repository) => {
-    const projectCard = document.createElement("article");
-    projectCard.classList.add("project-card");
+        const projectCards = repositories.map((repository) => {
+            const {
+                name,
+                description,
+                language,
+                html_url
+            } = repository;
 
-    const projectTitle = document.createElement("h3");
-    projectTitle.textContent = repository.name;
-    const projectDescription = document.createElement("p");
+            return `
+        <article class="project-card">
+            <h3>${name}</h3>
+            <p>${description || "등록된 프로젝트 설명이 없습니다."}</p>
+            <p>Language: ${language || "정보 없음"}</p>
+            <a href="${html_url}" target="_blank" rel="noopener noreferrer">
+                GitHub에서 보기
+            </a>
+        </article>
+    `;
+        });
 
-projectDescription.textContent =
-    repository.description || "등록된 프로젝트 설명이 없습니다.";
-    const projectLanguage = document.createElement("p");
+        projectsList.innerHTML = projectCards.join("");
+    } catch (error) {
+        console.error("GitHub 저장소를 불러오지 못했습니다.", error);
 
-projectLanguage.textContent =
-    `Language: ${repository.language || "정보 없음"}`;
-    const projectLink = document.createElement("a");
+        if (error.message === "GITHUB_RATE_LIMIT") {
+            projectsStatus.textContent =
+                "GitHub API 요청 한도를 초과했습니다. 잠시 후 다시 시도해 주세요.";
+        } else {
+            projectsStatus.textContent =
+                "GitHub 저장소를 불러오지 못했습니다.";
 
-projectLink.href = repository.html_url;
-projectLink.textContent = "GitHub에서 보기";
-projectLink.target = "_blank";
-projectLink.rel = "noopener noreferrer";
+            const retryButton = document.createElement("button");
+            retryButton.type = "button";
+            retryButton.textContent = "다시 시도";
 
-projectCard.appendChild(projectTitle);
-projectCard.appendChild(projectDescription);
-projectCard.appendChild(projectLanguage);
-projectCard.appendChild(projectLink);
-projectsList.appendChild(projectCard);
-});
-       } catch (error) {
-    console.error("GitHub 저장소를 불러오지 못했습니다.", error);
+            retryButton.addEventListener("click", () => {
+                fetchProjects();
+            });
 
-    if (error.message === "GITHUB_RATE_LIMIT") {
-        projectsStatus.textContent =
-            "GitHub API 요청 한도를 초과했습니다. 잠시 후 다시 시도해 주세요.";
-    } else {
-    projectsStatus.textContent =
-        "GitHub 저장소를 불러오지 못했습니다.";
-
-    const retryButton = document.createElement("button");
-    retryButton.type = "button";
-    retryButton.textContent = "다시 시도";
-
-    retryButton.addEventListener("click", () => {
-        fetchProjects();
-    });
-
-    projectsStatus.appendChild(retryButton);
-}
-}
+            projectsStatus.appendChild(retryButton);
+        }
+    }
 };
 
 fetchProjects();

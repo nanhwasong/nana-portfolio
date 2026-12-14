@@ -5,6 +5,8 @@
     --color-text-light: #746b64;
     --color-accent: #8a6f58;
     --color-border: #ddd3c8;
+    --font-main: Arial, "Noto Sans KR", sans-serif;
+    --section-spacing: 64px;
 }
 [data-theme="dark"] {
     --color-background: #211e1b;
@@ -23,7 +25,7 @@ body {
     margin: 0;
     background-color: var(--color-background);
     color: var(--color-text);
-    font-family: Arial, "Noto Sans KR", sans-serif;
+    font-family: var(--font-main);
     line-height: 1.6;
 }
 
@@ -44,7 +46,7 @@ section {
     width: 100%;
     max-width: 1200px;
     margin: 0 auto;
-    padding: 64px 24px;
+    padding: var(--section-spacing) 20px;
 }
 
 .section-label {
@@ -194,21 +196,14 @@ h2 {
     flex: 0 0 280px;
 }
 
-.profile-placeholder {
+.profile-image {
     width: 280px;
     height: 340px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: var(--color-surface);
+    object-fit: cover;
     border: 1px solid var(--color-border);
     border-radius: 12px;
-    color: var(--color-accent);
-    font-size: 4rem;
-    font-weight: 700;
     box-shadow: 0 8px 24px rgba(51, 46, 42, 0.08);
 }
-
 .about-content {
     flex: 1;
 }
@@ -284,6 +279,12 @@ h2 {
     border: 1px solid var(--color-border);
     border-radius: 10px;
     box-shadow: 0 6px 18px rgba(51, 46, 42, 0.06);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.project-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 24px rgba(51, 46, 42, 0.12);
 }
 
 .project-card h3 {
@@ -435,86 +436,132 @@ h2 {
     opacity: 1;
     transform: translateY(0);
 }
-@media (max-width: 1024px) {
+/* 모바일 기본 */
+.about {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 32px;
+}
+
+.about-image {
+    flex: none;
+    width: 100%;
+}
+
+.profile-image {
+    width: 100%;
+    max-width: 280px;
+    height: 320px;
+    object-fit: cover;
+}
+
+.menu-toggle {
+    display: block;
+}
+
+.nav-menu {
+    display: none;
+}
+
+.nav-menu.active {
+    display: flex;
+    position: absolute;
+    top: 70px;
+    left: 20px;
+    right: 20px;
+    flex-direction: column;
+    gap: 0;
+    padding: 16px;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(51, 46, 42, 0.12);
+    z-index: 1000;
+}
+
+.nav-menu.active a {
+    display: block;
+    padding: 12px;
+}
+
+.hero {
+    min-height: 520px;
+}
+
+.hero h1 {
+    font-size: 2.3rem;
+}
+
+section {
+    padding: 48px 20px;
+}
+
+#contact-form {
+    padding: 24px 20px;
+}
+
+
+/* 태블릿: 768px 이상 */
+@media (min-width: 768px) {
     section {
-        max-width: 960px;
+        padding: var(--section-spacing) 20px;
     }
 
     .about {
+        flex-direction: row;
+        align-items: center;
         gap: 40px;
     }
 
     .about-image {
-        flex-basis: 240px;
+        flex: 0 0 240px;
+        width: auto;
     }
 
-    .profile-placeholder {
+    .profile-image {
         width: 240px;
         height: 300px;
     }
-}
-
-@media (max-width: 768px) {
-    .about {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 32px;
-    }
-
-    .about-image {
-        flex: none;
-        width: 100%;
-    }
-
-    .profile-placeholder {
-        width: 100%;
-        max-width: 280px;
-        height: 320px;
-    }
-
-    .menu-toggle {
-        display: block;
-    }
-
-    .nav-menu {
-        display: none;
-    }
-
-    .nav-menu.active {
-        display: flex;
-        position: absolute;
-        top: 70px;
-        left: 20px;
-        right: 20px;
-        flex-direction: column;
-        gap: 0;
-        padding: 16px;
-        background-color: var(--color-surface);
-        border: 1px solid var(--color-border);
-        border-radius: 8px;
-        box-shadow: 0 8px 24px rgba(51, 46, 42, 0.12);
-        z-index: 1000;
-    }
-
-    .nav-menu.active a {
-        display: block;
-        padding: 12px;
-    }
 
     .hero {
-        min-height: 520px;
+        min-height: 620px;
     }
 
     .hero h1 {
-        font-size: 2.3rem;
-    }
-
-    section {
-        padding: 48px 20px;
+        font-size: 3rem;
     }
 
     #contact-form {
-        padding: 24px 20px;
+        padding: 32px;
+    }
+}
+
+
+/* PC: 1024px 이상 */
+@media (min-width: 1024px) {
+    section {
+        max-width: 1200px;
+    }
+
+    .about {
+        gap: 64px;
+    }
+
+    .about-image {
+        flex: 0 0 280px;
+    }
+
+    .profile-image {
+        width: 280px;
+        height: 340px;
+    }
+
+    .menu-toggle {
+        display: none;
+    }
+
+    .nav-menu {
+        display: flex;
     }
 }
 
