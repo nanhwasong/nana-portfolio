@@ -677,7 +677,7 @@ GitHub API를 연동하면서 `fetch`, `async/await`, `try/catch`를 이용한
 선별하고 `map()`으로 프로젝트 카드로 변환하는 과정도 적용했습니다.
 
 다크모드를 구현하면서는 사용자가 직접 선택한 테마를 `localStorage`에
-저장하는 방법과, 저장된 설정이 없을 때 `prefers-color-scheme`을 이용해
+저장하는 방법과, (⭐ 보너스 미션)저장된 설정이 없을 때 `prefers-color-scheme`을 이용해
 운영체제의 테마를 확인하는 방법을 배웠습니다.
 
 또한 기능을 구현하는 것뿐만 아니라 실제 브라우저와 GitHub Pages에서
